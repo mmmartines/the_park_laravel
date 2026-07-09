@@ -1,0 +1,190 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+    --park-primary: #FF5A5F;    /* Vibrant Coral */
+    --park-secondary: #00A699;  /* Mint / Teal */
+    --park-accent: #FFAA00;     /* Warm Yellow/Orange */
+    --park-magic: #8A2BE2;      /* Magical Purple */
+    --park-sky: #48C6EF;        /* Sky Blue */
+    
+    /* Ergonomic Backgrounds */
+    --park-bg: #F4F7F6;         /* Very soft, slightly cool off-white for body to rest eyes */
+    --park-card-bg: #FFFFFF;    /* Pure white for cards to pop against the bg */
+    --park-text: #2C3E50;       /* Deep slate instead of harsh black */
+    --park-border: #E2E8F0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--park-bg);
+    color: var(--park-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar */
+.park-navbar {
+    background: linear-gradient(135deg, #FFFFFF, #F8FAFC);
+    box-shadow: 0 4px 20px rgba(138, 43, 226, 0.08); /* Slight purple magical shadow */
+    padding: 0.8rem 0;
+    border-bottom: 2px solid rgba(138, 43, 226, 0.1);
+}
+.park-navbar .navbar-brand {
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--park-magic);
+    letter-spacing: -1px;
+}
+.park-navbar .nav-link {
+    font-weight: 800;
+    color: var(--park-text);
+    transition: all 0.3s ease;
+    border-radius: 20px;
+    padding: 0.5rem 1rem !important;
+    font-size: 1.05rem;
+}
+.park-navbar .nav-link:hover {
+    color: var(--park-primary);
+    background: rgba(255, 90, 95, 0.08);
+    transform: translateY(-2px);
+}
+
+/* UI Cards */
+.park-card {
+    background: var(--park-card-bg);
+    border-radius: 24px;
+    border: 1px solid var(--park-border);
+    padding: 2rem;
+    box-shadow: 0 10px 25px rgba(44, 62, 80, 0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+.park-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(138, 43, 226, 0.12); /* Magical purple glow on hover */
+    border-color: rgba(138, 43, 226, 0.3);
+}
+
+/* Magical Gradient Text */
+.text-magic {
+    background: linear-gradient(135deg, var(--park-magic), var(--park-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+}
+
+/* Buttons */
+.btn-park-primary {
+    background: linear-gradient(135deg, var(--park-primary), var(--park-accent));
+    color: #FFFFFF !important;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 24px;
+    box-shadow: 0 6px 15px rgba(255, 90, 95, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-park-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(255, 170, 0, 0.4);
+}
+
+.btn-park-outline {
+    background: transparent;
+    color: var(--park-magic);
+    font-weight: 800;
+    border: 2px solid var(--park-magic);
+    border-radius: 50px;
+    padding: 8px 24px;
+    transition: all 0.3s ease;
+}
+.btn-park-outline:hover {
+    background: var(--park-magic);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(138, 43, 226, 0.3);
+}
+
+.btn-time-slot {
+    background-color: var(--park-card-bg);
+    border: 2px solid var(--park-sky);
+    color: var(--park-text);
+    border-radius: 16px;
+    padding: 10px 15px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+.btn-time-slot:hover {
+    background-color: var(--park-sky);
+    color: #FFFFFF;
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px rgba(72, 198, 239, 0.3);
+}
+
+/* Forms */
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 2px solid var(--park-border);
+    padding: 12px;
+    font-weight: 600;
+    color: var(--park-text);
+    background-color: #F8FAFC;
+    transition: all 0.3s;
+}
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.15); /* Purple focus ring */
+    border-color: var(--park-magic);
+    background-color: #FFFFFF;
+    color: var(--park-text);
+}
+
+.form-label {
+    color: #64748B; /* Slightly lighter slate for labels */
+    font-weight: 800;
+}
+
+/* Table */
+.table-park {
+    background: #FFFFFF;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(44, 62, 80, 0.03);
+}
+.table-park thead {
+    background: linear-gradient(135deg, var(--park-magic), #6A1B9A);
+    color: #FFFFFF;
+}
+.table-park th, .table-park td {
+    padding: 1.2rem 1rem;
+    vertical-align: middle;
+    border-color: #F1F5F9;
+}
+
+/* General Layout adjustments */
+main {
+    flex: 1;
+    padding: 3rem 0;
+}
+
+/* Welcome Hero Background */
+.hero-magical {
+    background: linear-gradient(135deg, rgba(138,43,226,0.1), rgba(72,198,239,0.1));
+    border-radius: 30px;
+    padding: 4rem 2rem;
+    position: relative;
+}
+
+/* Fix for menu colors so they don't break on hover */
+.text-magic-menu {
+    color: var(--park-magic) !important;
+}
+.text-danger-menu {
+    color: #dc3545 !important;
+}
+.park-navbar .nav-link:hover {
+    color: var(--park-primary) !important;
+    background-color: rgba(255, 90, 95, 0.08); /* use background-color instead of background shorthand */
+    -webkit-text-fill-color: initial; /* reset any transparent text fill if present */
+}
