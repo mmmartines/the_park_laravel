@@ -26,6 +26,16 @@
             <label class="form-label text-muted fw-bold">Valor (R$)</label>
             <input type="number" step="0.01" class="form-control" name="valor_ingresso" value="{{ old('valor_ingresso') }}" required>
         </div>
+        
+        <div class="mb-4 form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="requer_documento" name="requer_documento" value="1" {{ old('requer_documento') ? 'checked' : '' }}>
+            <label class="form-check-label text-muted fw-bold" for="requer_documento">Requer apresentação de documento</label>
+        </div>
+        
+        <div class="mb-4 form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="ativa_ingresso" name="ativa_ingresso" value="1" {{ old('ativa_ingresso', true) ? 'checked' : '' }}>
+            <label class="form-check-label text-muted fw-bold" for="ativa_ingresso">Ativo para vendas</label>
+        </div>
         <div class="d-grid">
             <button type="submit" class="btn btn-park-primary btn-lg rounded-pill">Salvar Ingresso</button>
         </div>

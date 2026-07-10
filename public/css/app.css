@@ -8,10 +8,10 @@
     --park-sky: #48C6EF;        /* Sky Blue */
     
     /* Ergonomic Backgrounds */
-    --park-bg: #F4F7F6;         /* Very soft, slightly cool off-white for body to rest eyes */
+    --park-bg: #E8EDF5;         /* Slightly cooler and deeper blue-gray for better card contrast */
     --park-card-bg: #FFFFFF;    /* Pure white for cards to pop against the bg */
     --park-text: #2C3E50;       /* Deep slate instead of harsh black */
-    --park-border: #E2E8F0;
+    --park-border: #CBD5E1;     /* Slightly darker border for better contrast */
 }
 
 body {
@@ -25,37 +25,49 @@ body {
 
 /* Navbar */
 .park-navbar {
-    background: linear-gradient(135deg, #FFFFFF, #F8FAFC);
-    box-shadow: 0 4px 20px rgba(138, 43, 226, 0.08); /* Slight purple magical shadow */
+    background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%);
+    box-shadow: 0 4px 20px rgba(221, 36, 118, 0.2); 
     padding: 0.8rem 0;
-    border-bottom: 2px solid rgba(138, 43, 226, 0.1);
+    border-bottom: none;
 }
 .park-navbar .navbar-brand {
     font-weight: 900;
     font-size: 1.8rem;
-    color: var(--park-magic);
+    color: #FFFFFF;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
     letter-spacing: -1px;
+}
+.park-navbar .navbar-brand i.text-magic {
+    color: #FFFFFF !important;
+    background: none;
+    -webkit-text-fill-color: #FFFFFF;
+}
+.park-navbar .navbar-brand span.text-magic {
+    background: none;
+    -webkit-text-fill-color: #FFFFFF;
+    color: #FFFFFF;
 }
 .park-navbar .nav-link {
     font-weight: 800;
-    color: var(--park-text);
+    color: rgba(255,255,255,0.9);
     transition: all 0.3s ease;
     border-radius: 20px;
     padding: 0.5rem 1rem !important;
     font-size: 1.05rem;
 }
 .park-navbar .nav-link:hover {
-    color: var(--park-primary);
-    background: rgba(255, 90, 95, 0.08);
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.15);
+    -webkit-text-fill-color: initial;
     transform: translateY(-2px);
 }
 
 /* UI Cards */
 .park-card {
     background: var(--park-card-bg);
-    border-radius: 24px;
+    border-radius: 20px;
     border: 1px solid var(--park-border);
-    padding: 2rem;
+    padding: 1.5rem;
     box-shadow: 0 10px 25px rgba(44, 62, 80, 0.05);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     position: relative;
@@ -79,10 +91,10 @@ body {
 .btn-park-primary {
     background: linear-gradient(135deg, var(--park-primary), var(--park-accent));
     color: #FFFFFF !important;
-    font-weight: 800;
+    font-weight: 700;
     border: none;
     border-radius: 50px;
-    padding: 10px 24px;
+    padding: 8px 18px;
     box-shadow: 0 6px 15px rgba(255, 90, 95, 0.3);
     transition: all 0.3s ease;
 }
@@ -94,10 +106,10 @@ body {
 .btn-park-outline {
     background: transparent;
     color: var(--park-magic);
-    font-weight: 800;
+    font-weight: 700;
     border: 2px solid var(--park-magic);
     border-radius: 50px;
-    padding: 8px 24px;
+    padding: 6px 18px;
     transition: all 0.3s ease;
 }
 .btn-park-outline:hover {
@@ -125,9 +137,9 @@ body {
 
 /* Forms */
 .form-control, .form-select {
-    border-radius: 12px;
+    border-radius: 10px;
     border: 2px solid var(--park-border);
-    padding: 12px;
+    padding: 10px 12px;
     font-weight: 600;
     color: var(--park-text);
     background-color: #F8FAFC;
@@ -157,7 +169,7 @@ body {
     color: #FFFFFF;
 }
 .table-park th, .table-park td {
-    padding: 1.2rem 1rem;
+    padding: 0.8rem 1rem;
     vertical-align: middle;
     border-color: #F1F5F9;
 }
@@ -165,14 +177,14 @@ body {
 /* General Layout adjustments */
 main {
     flex: 1;
-    padding: 3rem 0;
+    padding: 1.5rem 0;
 }
 
 /* Welcome Hero Background */
 .hero-magical {
     background: linear-gradient(135deg, rgba(138,43,226,0.1), rgba(72,198,239,0.1));
-    border-radius: 30px;
-    padding: 4rem 2rem;
+    border-radius: 20px;
+    padding: 3rem 1.5rem;
     position: relative;
 }
 
@@ -184,7 +196,84 @@ main {
     color: #dc3545 !important;
 }
 .park-navbar .nav-link:hover {
-    color: var(--park-primary) !important;
-    background-color: rgba(255, 90, 95, 0.08); /* use background-color instead of background shorthand */
-    -webkit-text-fill-color: initial; /* reset any transparent text fill if present */
+    color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.15); 
+    -webkit-text-fill-color: initial;
+}
+/* Sidebar */
+.park-sidebar {
+    background: linear-gradient(180deg, #1A0B2E 0%, #2D1457 100%);
+    border-right: none;
+    transition: all 0.3s;
+    color: #F8FAFC;
+}
+.park-sidebar .nav-link {
+    font-weight: 800;
+    color: #E2E8F0;
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+.park-sidebar .nav-link:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(3px);
+}
+.park-sidebar .nav-link.text-magic-menu {
+    color: #D4ADFC !important;
+}
+.park-sidebar .nav-link.text-magic-menu:hover {
+    color: #FFFFFF !important;
+    background: rgba(212, 173, 252, 0.2);
+}
+.park-sidebar .nav-link.text-danger-menu {
+    color: #FFA6A6 !important;
+}
+.park-sidebar .nav-link.text-danger-menu:hover {
+    color: #FFFFFF !important;
+    background: rgba(255, 166, 166, 0.2);
+}
+.park-sidebar .section-title {
+    color: #94A3B8 !important;
+    letter-spacing: 1px;
+}
+/* Collapsed Sidebar */
+.park-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+    overflow-x: hidden;
+}
+.park-sidebar.collapsed {
+    width: 70px;
+}
+.park-sidebar.collapsed .sidebar-text {
+    display: none;
+}
+.park-sidebar.collapsed .nav-item.section-title {
+    display: none !important;
+}
+.park-sidebar.collapsed .park-footer {
+    display: none;
+}
+.park-sidebar.collapsed .nav-link {
+    text-align: center;
+    padding: 0.6rem 0;
+}
+.park-sidebar.collapsed .nav-link i {
+    margin: 0 !important;
+    font-size: 1.1rem;
+}
+.park-sidebar .park-footer {
+    transition: opacity 0.3s;
+}
+.park-sidebar .nav-link {
+    font-weight: 700;
+    color: #E2E8F0;
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.2rem;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
 }

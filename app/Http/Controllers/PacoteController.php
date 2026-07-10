@@ -2,21 +2,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pacote;
-use App\Models\Ingresso;
+use App\Models\Brinquedo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PacoteController extends Controller
 {
     public function index()
     {
-        $pacotes = Pacote::with('ingresso')->get();
+        $pacotes = Pacote::with('brinquedos')->get();
         return view('pacotes.index', compact('pacotes'));
     }
 
     public function create()
     {
-        $ingressos = Ingresso::where('ativa_ingresso', true)->get();
-        return view('pacotes.create', compact('ingressos'));
+        $brinquedos = Brinquedo::where('ativa_brinquedo', true)->get();
+        return view('pacotes.create', compact('brinquedos'));
     }
 
     public function store(Request $request)
@@ -26,11 +27,29 @@ class PacoteController extends Controller
             'quantidade_ingresso' => 'required|integer|min:1',
             'valor_pacote' => 'required|numeric|min:0',
             'ativa_pacote' => 'nullable|boolean',
-            'tbIngresso_id_ingresso' => 'required|exists:tbIngresso,id_ingresso',
+            'dias_semana' => 'nullable|array',
+            'dias_semana.*' => 'integer|min:0|max:6',
+            'brinquedos' => 'nullable|array',
+            'brinquedos.*' => 'exists:tbBrinquedo,id_brinquedo'
         ]);
 
-        Pacote::create($data);
-        return redirect()->route('pacotes.index')->with('success', 'Pacote cadastrado com sucesso!');
+        try {
+            DB::beginTransaction();
+
+            $data['ativa_pacote'] = $request->boolean('ativa_pacote');
+
+            $pacote = Pacote::create($data);
+
+            if (!empty($request->brinquedos)) {
+                $pacote->brinquedos()->sync($request->brinquedos);
+            }
+
+            DB::commit();
+            return redirect()->route('pacotes.index')->with('success', 'Pacote cadastrado com sucesso!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors('Erro ao salvar: ' . $e->getMessage())->withInput();
+        }
     }
 
     public function show(Pacote $pacote)
@@ -40,8 +59,9 @@ class PacoteController extends Controller
 
     public function edit(Pacote $pacote)
     {
-        $ingressos = Ingresso::where('ativa_ingresso', true)->get();
-        return view('pacotes.edit', compact('pacote', 'ingressos'));
+        $brinquedos = Brinquedo::where('ativa_brinquedo', true)->get();
+        $pacote->load('brinquedos');
+        return view('pacotes.edit', compact('pacote', 'brinquedos'));
     }
 
     public function update(Request $request, Pacote $pacote)
@@ -51,16 +71,36 @@ class PacoteController extends Controller
             'quantidade_ingresso' => 'required|integer|min:1',
             'valor_pacote' => 'required|numeric|min:0',
             'ativa_pacote' => 'nullable|boolean',
-            'tbIngresso_id_ingresso' => 'required|exists:tbIngresso,id_ingresso',
+            'dias_semana' => 'nullable|array',
+            'dias_semana.*' => 'integer|min:0|max:6',
+            'brinquedos' => 'nullable|array',
+            'brinquedos.*' => 'exists:tbBrinquedo,id_brinquedo'
         ]);
 
-        $pacote->update($data);
-        return redirect()->route('pacotes.index')->with('success', 'Pacote atualizado com sucesso!');
+        try {
+            DB::beginTransaction();
+
+            $data['ativa_pacote'] = $request->boolean('ativa_pacote');
+
+            $pacote->update($data);
+
+            if (!empty($request->brinquedos)) {
+                $pacote->brinquedos()->sync($request->brinquedos);
+            } else {
+                $pacote->brinquedos()->detach();
+            }
+
+            DB::commit();
+            return redirect()->route('pacotes.index')->with('success', 'Pacote atualizado com sucesso!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors('Erro ao salvar: ' . $e->getMessage())->withInput();
+        }
     }
 
     public function destroy(Pacote $pacote)
     {
         $pacote->delete();
-        return redirect()->route('pacotes.index')->with('success', 'Pacote excluÌdo com sucesso!');
+        return redirect()->route('pacotes.index')->with('success', 'Pacote exclu√≠do com sucesso!');
     }
 }

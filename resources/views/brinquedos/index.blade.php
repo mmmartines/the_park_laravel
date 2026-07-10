@@ -10,13 +10,13 @@
 </div>
 
 <div class="row g-4">
-    @foreach($brinquedos as $brinquedo)
+    @forelse($brinquedos as $brinquedo)
         <div class="col-md-6 col-lg-4">
             <div class="park-card h-100 p-0 text-center">
                 @if($brinquedo->imagem_brinquedo)
-                    <img src="{{ asset('storage/' . $brinquedo->imagem_brinquedo) }}" class="img-fluid" style="height: 200px; width: 100%; object-fit: cover; border-radius: 24px 24px 0 0;" alt="{{ $brinquedo->nome_brinquedo }}">
+                    <img src="{{ asset('storage/' . $brinquedo->imagem_brinquedo) }}" class="img-fluid" style="height: 200px; width: 100%; object-fit: cover; border-radius: 20px 20px 0 0;" alt="{{ $brinquedo->nome_brinquedo }}">
                 @else
-                    <div style="height: 200px; background: #E8EDF2; border-radius: 24px 24px 0 0; display:flex; align-items:center; justify-content:center;">
+                    <div style="height: 200px; background: #E8EDF2; border-radius: 20px 20px 0 0; display:flex; align-items:center; justify-content:center;">
                         <i class="fa-solid fa-roller-coaster fa-4x text-muted opacity-50"></i>
                     </div>
                 @endif
@@ -33,7 +33,7 @@
                                 <a href="{{ route('brinquedos.edit', $brinquedo) }}" class="btn btn-sm btn-park-outline">Editar</a>
                                 <form action="{{ route('brinquedos.destroy', $brinquedo) }}" method="POST">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="return confirm('Excluir atração?')">Excluir</button>
+                                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="confirmDelete(this, 'Excluir atração?')">Excluir</button>
                                 </form>
                             </div>
                         @endif
@@ -41,6 +41,14 @@
                 </div>
             </div>
         </div>
-    @endforeach
+    @empty
+        <div class="col-12">
+            <div class="park-card text-center py-5">
+                <i class="fa-solid fa-folder-open text-muted opacity-50 mb-3" style="font-size: 4rem;"></i>
+                <h4 class="text-muted fw-bold">Nenhuma atração cadastrada</h4>
+                <p class="text-muted mb-0">Quando novas atrações forem adicionadas, elas aparecerão aqui.</p>
+            </div>
+        </div>
+    @endforelse
 </div>
 @endsection

@@ -9,7 +9,10 @@ class Venda extends Model
     protected $primaryKey = 'id_venda';
 
     protected $fillable = [
-        'data_venda', 'valor_venda', 'tbUsuario_id_usuario'
+        'data_venda', 
+        'valor_venda', 
+        'tbUsuario_id_usuario',
+        'status_venda'
     ];
 
     public function usuario()

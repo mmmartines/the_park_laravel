@@ -3,7 +3,7 @@
 @section('content')
 <div class="park-card mx-auto" style="max-width: 800px;">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold m-0 text-magic">Cadastrar Novo Usuário</h3>
+        <h3 class="fw-bold m-0 text-magic"><i class="fa-solid fa-user-plus me-2"></i> Cadastrar Novo Usuário</h3>
         <a href="{{ route('usuarios.index') }}" class="btn btn-outline-secondary rounded-pill px-4">Voltar</a>
     </div>
 

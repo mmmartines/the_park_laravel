@@ -1,11 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="park-card">
+<div class="park-card mx-auto" style="max-width: 800px;">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold m-0 text-magic">Cadastrar Novo Brinquedo</h3>
+                <h3 class="fw-bold m-0 text-magic"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Cadastrar Novo Brinquedo</h3>
                 <a href="{{ route('brinquedos.index') }}" class="btn btn-outline-secondary rounded-pill px-4">Voltar</a>
             </div>
 
@@ -26,28 +24,7 @@
                         <label class="form-label">Nome do Brinquedo</label>
                         <input type="text" class="form-control" name="nome_brinquedo" value="{{ old('nome_brinquedo') }}" required minlength="6" maxlength="45">
                     </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label">Tempo da Sessão (minutos)</label>
-                        <input type="number" class="form-control" name="sessao_brinquedo" value="{{ old('sessao_brinquedo') }}" required min="1">
-                    </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Capacidade Máxima por Sessão</label>
-                        <input type="number" class="form-control" name="capacidade_brinquedo" value="{{ old('capacidade_brinquedo') }}" required min="1">
-                    </div>
-
-                    <div class="col-md-12">
-                        <label class="form-label">Ingresso Necessário</label>
-                        <select class="form-select" name="tbIngresso_id_ingresso" required>
-                            <option value="">Selecione...</option>
-                            @foreach($ingressos as $ingresso)
-                                <option value="{{ $ingresso->id_ingresso }}" {{ old('tbIngresso_id_ingresso') == $ingresso->id_ingresso ? 'selected' : '' }}>
-                                    {{ $ingresso->tipo_ingresso }} - R$ {{ number_format($ingresso->valor_ingresso, 2, ',', '.') }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
                     
                     <div class="col-md-12 mt-4">
                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -65,12 +42,10 @@
                     </div>
                 </div>
 
-                <div class="d-grid mt-4">
-                    <button type="submit" class="btn btn-park-primary btn-lg rounded-pill">Cadastrar Brinquedo e Escala</button>
-                </div>
-            </form>
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-park-primary btn-lg rounded-pill">Cadastrar Brinquedo e Escala</button>
         </div>
-    </div>
+    </form>
 </div>
 
 <script>

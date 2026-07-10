@@ -1,17 +1,19 @@
 @extends('layouts.app')
 @section('content')
-<div class="park-card mx-auto" style="max-width: 900px;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold m-0 text-magic"><i class="fa-solid fa-ticket me-2"></i> @if(Auth::user()->hasGerencia()) Gestão de Vendas @else Minhas Compras @endif</h3>
-        <a href="{{ route('vendas.create') }}" class="btn btn-park-primary shadow-sm"><i class="fa-solid fa-plus me-2"></i> Nova Compra</a>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <h2 class="fw-black text-magic m-0"><i class="fa-solid fa-ticket me-2"></i> @if(Auth::user()->hasGerencia()) Gestão de Vendas @else Minhas Compras @endif</h2>
+    <a href="{{ route('vendas.create') }}" class="btn btn-park-primary shadow-sm"><i class="fa-solid fa-plus me-2"></i> Nova Compra</a>
+</div>
 
-    @if($vendas->isEmpty())
-        <div class="text-center p-5">
-            <i class="fa-solid fa-ghost fa-4x text-muted opacity-50 mb-3"></i>
-            <h5 class="fw-bold text-muted">Nenhuma venda encontrada.</h5>
+@if($vendas->isEmpty())
+    <div class="col-12">
+        <div class="park-card text-center py-5">
+            <i class="fa-solid fa-folder-open text-muted opacity-50 mb-3" style="font-size: 4rem;"></i>
+            <h4 class="text-muted fw-bold">Nenhuma venda encontrada</h4>
+            <p class="text-muted mb-0">Quando houver uma venda, ela aparecerá aqui.</p>
         </div>
-    @else
+    </div>
+@else
         <div class="table-responsive">
             <table class="table table-park text-center">
                 <thead>
@@ -43,5 +45,4 @@
             </table>
         </div>
     @endif
-</div>
 @endsection

@@ -9,7 +9,7 @@ class Ingresso extends Model
     protected $primaryKey = 'id_ingresso';
 
     protected $fillable = [
-        'tipo_ingresso', 'valor_ingresso', 'ativa_ingresso'
+        'tipo_ingresso', 'valor_ingresso', 'ativa_ingresso', 'requer_documento'
     ];
 
     public function brinquedos()

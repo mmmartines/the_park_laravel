@@ -1,21 +1,87 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
+
 @section('content')
-<div class="glass-card">
-    <h3>Criar Pacote</h3>
+<div class="park-card mx-auto" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0 text-magic"><i class="fa-solid fa-gift me-2"></i> Cadastrar Novo Pacote</h3>
+        <a href="{{ route('pacotes.index') }}" class="btn btn-outline-secondary rounded-pill px-4">Voltar</a>
+    </div>
+
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <form action="{{ route('pacotes.store') }}" method="POST">
         @csrf
-        <div class="mb-3"><label>Nome</label><input type="text" name="nome_pacote" class="form-control" required minlength="6"></div>
-        <div class="mb-3"><label>Quantidade de Ingressos</label><input type="number" name="quantidade_ingresso" class="form-control" required></div>
-        <div class="mb-3"><label>Valor (R$)</label><input type="number" step="0.01" name="valor_pacote" class="form-control" required></div>
-        <div class="mb-3"><label>Ingresso</label>
-            <select name="tbIngresso_id_ingresso" class="form-control" required>
-                @foreach($ingressos as $ing)
-                    <option value="{{ $ing->id_ingresso }}">{{ $ing->tipo_ingresso }}</option>
-                @endforeach
-            </select>
+        <div class="row g-3">
+            <div class="col-md-12">
+                <label class="form-label">Nome do Pacote</label>
+                <input type="text" class="form-control" name="nome_pacote" value="{{ old('nome_pacote') }}" required minlength="6" maxlength="45">
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">Quantidade de Acessos</label>
+                <input type="number" class="form-control" name="quantidade_ingresso" value="{{ old('quantidade_ingresso') }}" required min="1">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Valor (R$)</label>
+                <input type="number" step="0.01" class="form-control" name="valor_pacote" value="{{ old('valor_pacote') }}" required min="0">
+            </div>
+
+            <div class="col-md-12 mt-4">
+                <label class="form-label fw-bold">Dias da Semana Permitidos</label>
+                <p class="small text-muted mb-2">Se nenhum for marcado, o pacote valerá para todos os dias.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    @php
+                        $dias = [
+                            0 => 'Domingo', 1 => 'Segunda', 2 => 'Terça', 
+                            3 => 'Quarta', 4 => 'Quinta', 5 => 'Sexta', 6 => 'Sábado'
+                        ];
+                    @endphp
+                    @foreach($dias as $num => $nome)
+                        <div class="form-check form-check-inline m-0">
+                            <input class="form-check-input" type="checkbox" name="dias_semana[]" value="{{ $num }}" id="dia_{{ $num }}">
+                            <label class="form-check-label" for="dia_{{ $num }}">{{ $nome }}</label>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-4">
+                <label class="form-label fw-bold">Atrações Permitidas</label>
+                <p class="small text-muted mb-2">Se nenhuma for marcada, o pacote valerá para todas as atrações.</p>
+                <div class="row g-2">
+                    @foreach($brinquedos as $brinquedo)
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="brinquedos[]" value="{{ $brinquedo->id_brinquedo }}" id="brinq_{{ $brinquedo->id_brinquedo }}">
+                                <label class="form-check-label" for="brinq_{{ $brinquedo->id_brinquedo }}">
+                                    {{ $brinquedo->nome_brinquedo }}
+                                </label>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="ativa_pacote" id="ativa_pacote" value="1" checked>
+                    <label class="form-check-label" for="ativa_pacote">Pacote Ativo</label>
+                </div>
+            </div>
         </div>
-        <button class="btn btn-primary">Salvar</button>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-park-primary btn-lg rounded-pill">Cadastrar Pacote</button>
+        </div>
     </form>
 </div>
 @endsection
-

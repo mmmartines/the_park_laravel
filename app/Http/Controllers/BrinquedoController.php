@@ -12,14 +12,13 @@ class BrinquedoController extends Controller
 {
     public function index()
     {
-        $brinquedos = Brinquedo::with('ingresso')->get();
+        $brinquedos = Brinquedo::all();
         return view('brinquedos.index', compact('brinquedos'));
     }
 
     public function create()
     {
-        $ingressos = Ingresso::where('ativa_ingresso', true)->get();
-        return view('brinquedos.create', compact('ingressos'));
+        return view('brinquedos.create');
     }
 
     public function store(Request $request)
@@ -27,9 +26,6 @@ class BrinquedoController extends Controller
         $data = $request->validate([
             'nome_brinquedo' => 'required|string|min:6|max:45|unique:tbBrinquedo',
             'imagem_brinquedo' => 'nullable|image|max:2048',
-            'sessao_brinquedo' => 'required|integer',
-            'capacidade_brinquedo' => 'required|integer|min:1',
-            'tbIngresso_id_ingresso' => 'required|exists:tbIngresso,id_ingresso',
             'escalas' => 'nullable|array',
             'escalas.*.dia_semana' => 'required|integer|min:0|max:6',
             'escalas.*.horario_inicio' => 'required|date_format:H:i',
@@ -42,6 +38,9 @@ class BrinquedoController extends Controller
             if ($request->hasFile('imagem_brinquedo')) {
                 $data['imagem_brinquedo'] = $request->file('imagem_brinquedo')->store('brinquedos', 'public');
             }
+            
+            $data['sessao_brinquedo'] = 0;
+            $data['capacidade_brinquedo'] = 0;
 
             $brinquedo = Brinquedo::create($data);
 
@@ -71,9 +70,8 @@ class BrinquedoController extends Controller
 
     public function edit(Brinquedo $brinquedo)
     {
-        $ingressos = Ingresso::where('ativa_ingresso', true)->get();
         $escalas = EscalaBrinquedo::where('tbBrinquedo_id_brinquedo', $brinquedo->id_brinquedo)->get();
-        return view('brinquedos.edit', compact('brinquedo', 'ingressos', 'escalas'));
+        return view('brinquedos.edit', compact('brinquedo', 'escalas'));
     }
 
     public function update(Request $request, Brinquedo $brinquedo)
@@ -81,9 +79,6 @@ class BrinquedoController extends Controller
         $data = $request->validate([
             'nome_brinquedo' => 'required|string|min:6|max:45|unique:tbBrinquedo,nome_brinquedo,' . $brinquedo->id_brinquedo . ',id_brinquedo',
             'imagem_brinquedo' => 'nullable|image|max:2048',
-            'sessao_brinquedo' => 'required|integer',
-            'capacidade_brinquedo' => 'required|integer|min:1',
-            'tbIngresso_id_ingresso' => 'required|exists:tbIngresso,id_ingresso',
             'escalas' => 'nullable|array',
             'escalas.*.dia_semana' => 'required|integer|min:0|max:6',
             'escalas.*.horario_inicio' => 'required|date_format:H:i',

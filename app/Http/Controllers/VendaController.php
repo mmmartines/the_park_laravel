@@ -6,6 +6,9 @@ use App\Models\Usuario;
 use App\Models\Brinquedo;
 use App\Models\EscalaBrinquedo;
 use App\Models\Agendamento;
+use App\Models\Ingresso;
+use App\Models\Pacote;
+use App\Models\UsuarioSaldoPacote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,78 +28,41 @@ class VendaController extends Controller
 
     public function create()
     {
-        $brinquedos = Brinquedo::where('ativa_brinquedo', true)->with('ingresso')->get();
+        $brinquedos = Brinquedo::where('ativa_brinquedo', true)->get();
+        $ingressos = Ingresso::where('ativa_ingresso', true)->get();
+        $pacotes = Pacote::where('ativa_pacote', true)->with('brinquedos')->get();
+        
         $clientes = [];
         if (Auth::user()->hasGerencia()) {
             $clientes = Usuario::where('tipo', 'cliente')->get();
         }
-        return view('vendas.create', compact('brinquedos', 'clientes'));
+
+        return view('vendas.create', compact('brinquedos', 'clientes', 'ingressos', 'pacotes'));
     }
 
-    public function getHorariosDisponiveis(Request $request)
+    public function getSaldosUsuario(Request $request)
     {
-        $request->validate([
-            'id_brinquedo' => 'required|exists:tbBrinquedo,id_brinquedo',
-            'data' => 'required|date'
-        ]);
-
-        $brinquedo = Brinquedo::findOrFail($request->id_brinquedo);
-        $data = Carbon::parse($request->data);
-        $diaSemana = $data->dayOfWeek;
-
-        $escalas = EscalaBrinquedo::where('tbBrinquedo_id_brinquedo', $brinquedo->id_brinquedo)
-            ->where('dia_semana', $diaSemana)
+        $id_usuario = $request->id_usuario ?? Auth::id();
+        $saldos = UsuarioSaldoPacote::with('pacote.brinquedos')
+            ->where('tbUsuario_id_usuario', $id_usuario)
+            ->where('quantidade_restante', '>', 0)
             ->get();
-
-        $horarios = [];
-        $sessao = $brinquedo->sessao_brinquedo;
-        $capacidade = $brinquedo->capacidade_brinquedo;
-
-        foreach ($escalas as $escala) {
-            $inicio = Carbon::parse($escala->horario_inicio);
-            $fim = Carbon::parse($escala->horario_fim);
-
-            while ($inicio->copy()->addMinutes($sessao)->lte($fim)) {
-                $horarioStr = $inicio->format('H:i');
-                
-                $ocupadas = Agendamento::where('tbBrinquedo_id_brinquedo', $brinquedo->id_brinquedo)
-                    ->where('data_agendada', $data->format('Y-m-d'))
-                    ->where('horario_agendado', $horarioStr . ':00')
-                    ->sum('quantidade');
-
-                $disponiveis = $capacidade - $ocupadas;
-
-                if ($disponiveis > 0) {
-                    $horarios[] = [
-                        'horario' => $horarioStr,
-                        'disponiveis' => $disponiveis
-                    ];
-                }
-
-                $inicio->addMinutes($sessao);
-            }
-        }
-
-        return response()->json($horarios);
+            
+        return response()->json($saldos);
     }
+
 
     public function store(Request $request)
     {
         $request->validate([
-            'data_venda' => 'required|date',
-            'agendamentos' => 'required|array',
-            'agendamentos.*.id_brinquedo' => 'required|exists:tbBrinquedo,id_brinquedo',
-            'agendamentos.*.horario' => 'required|date_format:H:i',
-            'agendamentos.*.quantidade' => 'required|integer|min:1',
+            'tipo_compra' => 'required|in:ingressos,pacotes',
             'id_cliente_venda' => 'nullable|exists:tbUsuario,id_usuario'
         ]);
 
         try {
             DB::beginTransaction();
 
-            $total = 0;
             $usuarioVenda = Auth::id();
-
             if (Auth::user()->hasGerencia() && $request->filled('id_cliente_venda')) {
                 $usuarioVenda = $request->id_cliente_venda;
             }
@@ -107,43 +73,117 @@ class VendaController extends Controller
                 'tbUsuario_id_usuario' => $usuarioVenda
             ]);
 
-            $dataAgendada = $request->data_venda;
+            $total = 0;
 
-            foreach ($request->agendamentos as $agendamentoData) {
-                $brinquedo = Brinquedo::with('ingresso')->findOrFail($agendamentoData['id_brinquedo']);
-                $horario = $agendamentoData['horario'] . ':00';
-                $qtd = $agendamentoData['quantidade'];
-
-                $ocupadas = Agendamento::where('tbBrinquedo_id_brinquedo', $brinquedo->id_brinquedo)
-                    ->where('data_agendada', $dataAgendada)
-                    ->where('horario_agendado', $horario)
-                    ->sum('quantidade');
-
-                if (($ocupadas + $qtd) > $brinquedo->capacidade_brinquedo) {
-                    throw new \Exception("A capacidade do brinquedo {$brinquedo->nome_brinquedo} as {$agendamentoData['horario']} foi excedida.");
-                }
-
-                Agendamento::create([
-                    'tbVenda_id_venda' => $venda->id_venda,
-                    'tbBrinquedo_id_brinquedo' => $brinquedo->id_brinquedo,
-                    'data_agendada' => $dataAgendada,
-                    'horario_agendado' => $horario,
-                    'quantidade' => $qtd
+            if ($request->tipo_compra === 'pacotes') {
+                $request->validate([
+                    'id_pacote' => 'required|exists:tbPacote,id_pacote',
+                    'qtd_pacote' => 'required|integer|min:1'
                 ]);
 
-                if ($brinquedo->ingresso) {
-                    $venda->ingressos()->attach($brinquedo->ingresso->id_ingresso, ['quantidade_ing' => $qtd]);
-                    $total += $brinquedo->ingresso->valor_ingresso * $qtd;
+                $pacote = Pacote::findOrFail($request->id_pacote);
+                $qtd = $request->qtd_pacote;
+                
+                $venda->pacotes()->attach($pacote->id_pacote, ['quantidade_pac' => $qtd]);
+                $total += $pacote->valor_pacote * $qtd;
+
+                // Create balance for user
+                for($i=0; $i < $qtd; $i++) {
+                    UsuarioSaldoPacote::create([
+                        'tbUsuario_id_usuario' => $usuarioVenda,
+                        'tbPacote_id_pacote' => $pacote->id_pacote,
+                        'quantidade_restante' => $pacote->quantidade_ingresso
+                    ]);
+                }
+            } 
+            else {
+                // Compra de Ingressos / Agendamentos
+                $request->validate([
+                    'data_venda_agendamento' => 'required|date',
+                    'agendamentos' => 'required|array',
+                    'agendamentos.*.id_brinquedo' => 'required|exists:tbBrinquedo,id_brinquedo',
+                    'agendamentos.*.quantidade' => 'required|integer|min:1',
+                    'agendamentos.*.forma_pagamento' => 'required|string'
+                ]);
+
+                $dataAgendada = $request->data_venda_agendamento;
+                
+                // Aggregate financial ingressos to attach at the end
+                $ingressosToAttach = [];
+
+                foreach ($request->agendamentos as $agendamentoData) {
+                    $brinquedo = Brinquedo::findOrFail($agendamentoData['id_brinquedo']);
+                    $qtd = $agendamentoData['quantidade'];
+                    $formaPagamento = $agendamentoData['forma_pagamento'];
+
+                    // Process Payment form
+                    if (str_starts_with($formaPagamento, 'ingresso_')) {
+                        $id_ingresso = str_replace('ingresso_', '', $formaPagamento);
+                        $ingresso = Ingresso::findOrFail($id_ingresso);
+                        
+                        if(!isset($ingressosToAttach[$id_ingresso])) $ingressosToAttach[$id_ingresso] = 0;
+                        $ingressosToAttach[$id_ingresso] += $qtd;
+                        
+                        $total += $ingresso->valor_ingresso * $qtd;
+                        
+                    } elseif (str_starts_with($formaPagamento, 'saldo_')) {
+                        $id_saldo = str_replace('saldo_', '', $formaPagamento);
+                        $saldo = UsuarioSaldoPacote::with('pacote.brinquedos')->findOrFail($id_saldo);
+                        
+                        // Validate user
+                        if ($saldo->tbUsuario_id_usuario != $usuarioVenda) {
+                            throw new \Exception("Tentativa de uso de pacote de outro usuário.");
+                        }
+                        
+                        // Validate balance
+                        if ($saldo->quantidade_restante < $qtd) {
+                            throw new \Exception("Saldo insuficiente no pacote selecionado.");
+                        }
+                        
+                        // Validate Day of Week
+                        if (!empty($saldo->pacote->dias_semana)) {
+                            $diaAgendado = Carbon::parse($dataAgendada)->dayOfWeek;
+                            if (!in_array($diaAgendado, $saldo->pacote->dias_semana)) {
+                                throw new \Exception("O pacote selecionado não é válido para a data escolhida.");
+                            }
+                        }
+                        
+                        // Validate Attraction
+                        if ($saldo->pacote->brinquedos->count() > 0) {
+                            $allowedIds = $saldo->pacote->brinquedos->pluck('id_brinquedo')->toArray();
+                            if (!in_array($brinquedo->id_brinquedo, $allowedIds)) {
+                                throw new \Exception("O pacote selecionado não é válido para o brinquedo {$brinquedo->nome_brinquedo}.");
+                            }
+                        }
+                        
+                        // Consume balance
+                        $saldo->quantidade_restante -= $qtd;
+                        $saldo->save();
+                    } else {
+                        throw new \Exception("Forma de pagamento inválida.");
+                    }
+
+                    Agendamento::create([
+                        'tbVenda_id_venda' => $venda->id_venda,
+                        'tbBrinquedo_id_brinquedo' => $brinquedo->id_brinquedo,
+                        'data_agendada' => $dataAgendada,
+                        'quantidade' => $qtd
+                    ]);
+                }
+                
+                // Attach aggregated ingressos
+                foreach($ingressosToAttach as $id_ing => $q) {
+                    $venda->ingressos()->attach($id_ing, ['quantidade_ing' => $q]);
                 }
             }
 
             $venda->update(['valor_venda' => $total]);
 
             DB::commit();
-            return redirect()->route('vendas.index')->with('success', 'Compra realizada com sucesso!');
+            return redirect()->route('vendas.index')->with('success', 'Operação realizada com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erro ao realizar venda: ' . $e->getMessage()])->withInput();
+            return back()->withErrors(['error' => 'Erro ao realizar operação: ' . $e->getMessage()])->withInput();
         }
     }
 

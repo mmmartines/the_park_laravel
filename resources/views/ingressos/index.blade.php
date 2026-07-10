@@ -10,10 +10,10 @@
 </div>
 
 <div class="row g-4">
-    @foreach($ingressos as $ingresso)
+    @forelse($ingressos as $ingresso)
         <div class="col-md-6 col-lg-4">
             <div class="park-card h-100 p-0 text-center">
-                <div style="height: 120px; background: linear-gradient(135deg, var(--park-accent), var(--park-primary)); border-radius: 24px 24px 0 0; display:flex; align-items:center; justify-content:center;">
+                <div style="height: 120px; background: linear-gradient(135deg, var(--park-accent), var(--park-primary)); border-radius: 20px 20px 0 0; display:flex; align-items:center; justify-content:center;">
                     <i class="fa-solid fa-ticket fa-3x text-white"></i>
                 </div>
                 <div class="p-4">
@@ -27,9 +27,29 @@
                             <span class="text-danger fw-bold"><i class="fa-solid fa-times-circle me-1"></i> Indisponível</span>
                         @endif
                     </p>
+                    
+                    @auth
+                        @if(Auth::user()->hasGerencia())
+                            <div class="d-flex gap-2 justify-content-center align-items-center mt-3 border-top pt-3">
+                                <a href="{{ route('ingressos.edit', $ingresso) }}" class="btn btn-sm btn-park-outline rounded-pill px-3 fw-bold">Editar</a>
+                                <form action="{{ route('ingressos.destroy', $ingresso) }}" method="POST" class="m-0">
+                                    @csrf @method('DELETE')
+                                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold" onclick="confirmDelete(this, 'Excluir ingresso?')">Excluir</button>
+                                </form>
+                            </div>
+                        @endif
+                    @endauth
                 </div>
             </div>
         </div>
-    @endforeach
+    @empty
+        <div class="col-12">
+            <div class="park-card text-center py-5">
+                <i class="fa-solid fa-folder-open text-muted opacity-50 mb-3" style="font-size: 4rem;"></i>
+                <h4 class="text-muted fw-bold">Nenhum ingresso cadastrado</h4>
+                <p class="text-muted mb-0">Quando novos ingressos forem criados, eles aparecerão aqui.</p>
+            </div>
+        </div>
+    @endforelse
 </div>
 @endsection

@@ -9,11 +9,11 @@ class Brinquedo extends Model
     protected $primaryKey = 'id_brinquedo';
 
     protected $fillable = [
-        'nome_brinquedo', 'imagem_brinquedo', 'sessao_brinquedo', 'capacidade_brinquedo', 'ativa_brinquedo', 'tbIngresso_id_ingresso'
+        'nome_brinquedo', 'imagem_brinquedo', 'sessao_brinquedo', 'capacidade_brinquedo', 'ativa_brinquedo'
     ];
 
-    public function ingresso()
+    public function pacotes()
     {
-        return $this->belongsTo(Ingresso::class, 'tbIngresso_id_ingresso', 'id_ingresso');
+        return $this->belongsToMany(Pacote::class, 'tbPacoteBrinquedo', 'tbBrinquedo_id_brinquedo', 'tbPacote_id_pacote');
     }
 }
